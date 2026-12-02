@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import Header from "./components/header/header";
 import Hero from "./components/Hero/Hero";
@@ -7,27 +8,71 @@ import CafeMenu from "./components/CafeMenu/CafeMenu";
 import Survey from "./components/Survey/Survey";
 import Footer from "./components/Footer/Footer";
 import Cart from "./components/Cart/Cart";
+import About from "./components/About/About";
+import Contact from "./components/Contact/Contact";
 
 import { CartProvider } from "./context/CartContext";
 
-// پنل مدیریت فقط در حالت development بارگذاری می‌شود
-const AdminPanel = import.meta.env.DEV
-  ? lazy(() => import("./components/Admin/Adminpanel"))
-  : null;
+// پنل مدیریت با آدرس مستقیم /admin
+const AdminPanel = lazy(() =>
+  import("./components/Admin/Adminpanel")
+);
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState("home");
-  const [adminOpen, setAdminOpen] = useState(false);
   const [showSurvey, setShowSurvey] = useState(false);
 
-  // بازگشت به صفحه اصلی
-  const goHome = () => {
+  // تشخیص مسیر فعلی
+  const [currentPath, setCurrentPath] = useState(
+    window.location.pathname
+  );
+
+  // هماهنگی با دکمه‌های عقب و جلو مرورگر
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+      setCurrentPage("home");
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  // مسیر استاندارد بدون اسلش انتهایی
+  const normalizedPath =
+    currentPath.replace(/\/+$/, "") || "/";
+
+  // رفتن به مسیر موردنظر
+  const navigateTo = (path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+
+    setCurrentPath(path);
     setCurrentPage("home");
 
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
+  };
+
+  // بازگشت به صفحه اصلی
+  const goHome = () => {
+    navigateTo("/");
+  };
+
+  // باز کردن صفحه درباره ما
+  const openAbout = () => {
+    navigateTo("/about");
+  };
+
+  // باز کردن صفحه تماس با ما
+  const openContact = () => {
+    navigateTo("/contact");
   };
 
   // نمایش سبد خرید
@@ -42,25 +87,60 @@ function AppContent() {
 
   // باز کردن نظرسنجی
   const openSurvey = () => {
+    if (normalizedPath !== "/") {
+      navigateTo("/");
+    }
+
+    setCurrentPage("home");
     setShowSurvey(true);
 
     window.setTimeout(() => {
-      document.getElementById("survey-section")?.scrollIntoView({
+      document.getElementById("survey")?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-    }, 100);
+    }, 150);
   };
+
+  // خروج از پنل مدیریت و بازگشت به سایت
+  const closeAdmin = () => {
+    navigateTo("/");
+  };
+
+  // اگر آدرس /admin باشد، فقط پنل مدیریت نمایش داده شود
+  if (normalizedPath === "/admin") {
+    return (
+      <Suspense
+        fallback={
+          <div className="admin-loading" dir="rtl">
+            در حال بارگذاری پنل مدیریت...
+          </div>
+        }
+      >
+        <AdminPanel onClose={closeAdmin} />
+      </Suspense>
+    );
+  }
 
   return (
     <>
       <Header
         onCartClick={openCart}
         onHomeClick={goHome}
-        onAdminClick={() => setAdminOpen(true)}
+        onSurveyClick={openSurvey}
+        onAboutClick={openAbout}
+        onContactClick={openContact}
       />
 
-      {currentPage === "cart" ? (
+      {normalizedPath === "/contact" ? (
+        <main>
+          <Contact />
+        </main>
+      ) : normalizedPath === "/about" ? (
+        <main>
+          <About />
+        </main>
+      ) : currentPage === "cart" ? (
         <Cart onBack={goHome} />
       ) : (
         <main id="home">
@@ -70,40 +150,16 @@ function AppContent() {
 
           <CafeMenu onOpenCart={openCart} />
 
-          {/* بخش نظرسنجی؛ ابتدا مخفی است */}
+          {/* بخش نظرسنجی */}
           {showSurvey && (
-            <section id="survey-section">
+            <section id="survey">
               <Survey />
             </section>
           )}
         </main>
       )}
 
-      {/* نوتیفیکیشن نظرسنجی */}
-      {currentPage === "home" && !showSurvey && (
-        <button
-          type="button"
-          className="survey-notification"
-          onClick={openSurvey}
-        >
-          <span className="survey-notification-icon">⭐</span>
-
-          <span className="survey-notification-text">
-            نظرت درباره دنیز برامون مهمه!
-          </span>
-
-          <span className="survey-notification-action">ثبت نظر</span>
-        </button>
-      )}
-
       <Footer />
-
-      {/* پنل مدیریت */}
-      {AdminPanel && adminOpen && (
-        <Suspense fallback={null}>
-          <AdminPanel onClose={() => setAdminOpen(false)} />
-        </Suspense>
-      )}
     </>
   );
 }

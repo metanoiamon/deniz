@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./Survey.css";
 
@@ -99,14 +98,13 @@ function Survey() {
     console.log("Survey response:", form);
 
     setMessage(
-      "پاسخ‌های شما آماده ارسال هستند. برای ذخیره نهایی باید به API سایت متصل شود."
+      "پاسخ‌های شما آماده ارسال هستند. برای ذخیره نهایی باید به API سایت متصل شود.",
     );
   };
 
   return (
-    <section className="deniz-survey" dir="rtl">
+    <section id="survey" className="deniz-survey" dir="rtl">
       <div className="survey-container">
-
         <div className="survey-header">
           <span className="survey-header-icon">✦</span>
           <h2>نظرسنجی مشتریان دنیز</h2>
@@ -118,12 +116,9 @@ function Survey() {
         </div>
 
         <form className="survey-form" onSubmit={handleSubmit}>
-
           {/* Food Rating */}
           <div className="survey-question">
-            <label className="survey-label">
-              میزان رضایت از غذا
-            </label>
+            <label className="survey-label">میزان رضایت از غذا</label>
 
             <StarRating
               label="امتیاز غذا"
@@ -160,14 +155,10 @@ function Survey() {
 
           {/* Hygiene */}
           <div className="survey-question">
-            <label className="survey-label">
-              میزان بهداشت غذا
-            </label>
+            <label className="survey-label">میزان بهداشت غذا</label>
 
             <div className="survey-range-wrap">
-              <div className="survey-range-value">
-                {form.hygiene}
-              </div>
+              <div className="survey-range-value">{form.hygiene}</div>
 
               <input
                 type="range"
@@ -202,14 +193,8 @@ function Survey() {
                 <button
                   type="button"
                   key={item.value}
-                  className={
-                    form.ingredients === item.value
-                      ? "active"
-                      : ""
-                  }
-                  onClick={() =>
-                    updateField("ingredients", item.value)
-                  }
+                  className={form.ingredients === item.value ? "active" : ""}
+                  onClick={() => updateField("ingredients", item.value)}
                   aria-label={item.label}
                   aria-pressed={form.ingredients === item.value}
                   title={item.label}
@@ -221,18 +206,17 @@ function Survey() {
 
             {form.ingredients > 0 && (
               <span className="survey-selected-label">
-                {emojiRatings.find(
-                  (item) => item.value === form.ingredients
-                )?.label}
+                {
+                  emojiRatings.find((item) => item.value === form.ingredients)
+                    ?.label
+                }
               </span>
             )}
           </div>
 
           {/* Price Quality */}
           <div className="survey-question">
-            <label className="survey-label">
-              نسبت کیفیت به قیمت
-            </label>
+            <label className="survey-label">نسبت کیفیت به قیمت</label>
 
             <div className="survey-radio-group">
               {[
@@ -241,18 +225,13 @@ function Survey() {
                 { value: "80", label: "۸۰٪" },
                 { value: "below80", label: "زیر ۸۰٪" },
               ].map((item) => (
-                <label
-                  className="survey-radio-option"
-                  key={item.value}
-                >
+                <label className="survey-radio-option" key={item.value}>
                   <input
                     type="radio"
                     name="priceQuality"
                     value={item.value}
                     checked={form.priceQuality === item.value}
-                    onChange={() =>
-                      updateField("priceQuality", item.value)
-                    }
+                    onChange={() => updateField("priceQuality", item.value)}
                   />
                   <span className="survey-radio-custom"></span>
                   <span>{item.label}</span>
@@ -304,9 +283,7 @@ function Survey() {
               className="survey-text-input"
               placeholder="نام و نام خانوادگی خود را وارد کنید"
               value={form.fullName}
-              onChange={(event) =>
-                updateField("fullName", event.target.value)
-              }
+              onChange={(event) => updateField("fullName", event.target.value)}
               required
             />
           </div>
@@ -322,9 +299,7 @@ function Survey() {
               className="survey-textarea"
               placeholder="نظرات، پیشنهادها و انتقادات شما..."
               value={form.feedback}
-              onChange={(event) =>
-                updateField("feedback", event.target.value)
-              }
+              onChange={(event) => updateField("feedback", event.target.value)}
               rows="5"
             />
           </div>
@@ -343,7 +318,6 @@ function Survey() {
           <p className="survey-footer-note">
             ممنون که به بهتر شدن دنیز کمک می‌کنید 💛
           </p>
-
         </form>
       </div>
     </section>

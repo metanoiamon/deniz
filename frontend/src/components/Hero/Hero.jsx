@@ -12,7 +12,7 @@ import logo from "../../assets/images/Fast-Food-Deniz.png";
 const slides = [
   {
     id: 1,
-    image: "/images/hero-burger.jpg",
+    image: "/images/Sunny Deniz Fast Food Café Exterior.png",
     eyebrow: "فست فود و کافی‌شاپ دنیز",
     title: "طعم خوب،",
     highlight: "همین نزدیکی!",
@@ -23,7 +23,7 @@ const slides = [
   },
   {
     id: 2,
-    image: "/images/hero-pizza.jpg",
+    image: "/images/Outdoor%20Café%20Feast%20with%20Pizza,%20Burger,%20and%20Sub.png",
     eyebrow: "یک انتخاب خوشمزه",
     title: "لحظه‌هات رو",
     highlight: "پیتزایی کن!",
@@ -34,7 +34,7 @@ const slides = [
   },
   {
     id: 3,
-    image: "/images/hero-cafe.jpg",
+    image: "/images/Sunlit Café Drinks on Wooden Table.png",
     eyebrow: "یه مکث خوشمزه",
     title: "وقت یه فنجون",
     highlight: "حال خوبه!",
